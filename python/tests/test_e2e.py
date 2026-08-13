@@ -214,6 +214,44 @@ async def main():
     )
     check("qr refuses data that is too long", qr.matrix("x" * 200) is None)
 
+    # The Start/Stop button once got pushed off the bottom of the window when the
+    # QR panel opened, leaving a live tunnel with no visible way to stop it. It
+    # is now pinned above the footer; this checks it stays on screen in the worst
+    # case (QR open, list full, window at its minimum size).
+    try:
+        import tkinter as _tk
+
+        from tawfiktunnel.gui import TunnelApp
+
+        _root = _tk.Tk()
+        # The window has to stay mapped or Tk never lays the widgets out and
+        # every position reads back as 1px. Make it invisible instead of hiding
+        # it, so the check sees real geometry without flashing on screen.
+        try:
+            _root.attributes("-alpha", 0.0)
+        except _tk.TclError:
+            pass
+        _app = TunnelApp(_root)
+        _app.relay_mode.set(True)
+        _app._on_mode_change()
+        _app._show_url("https://2b9f1c4a7e.lhr.life", "Reaches localhost:8000")
+        _app._toggle_qr()
+        for i in range(25):
+            _app._add_visitor({"visitor": f"2001:db8::{i}", "method": "GET", "path": "/"})
+        _root.geometry("560x600")
+        _root.update_idletasks()
+        _root.update()
+        _top = _app.toggle.winfo_rooty() - _root.winfo_rooty()
+        _bottom = _top + _app.toggle.winfo_height()
+        check(
+            "start/stop button stays on screen with the QR open",
+            _app.toggle.winfo_ismapped() and _top >= 0 and _bottom <= _root.winfo_height(),
+            f"button at {_top}-{_bottom}px in a {_root.winfo_height()}px window",
+        )
+        _root.destroy()
+    except Exception as exc:            # no display (headless CI), or no Tkinter
+        print(f"  [SKIP] GUI layout check ({type(exc).__name__})")
+
     # The whole selling point is "no pip install". A stray third-party import
     # would break that silently for anyone running from a clean Python.
     import pathlib

@@ -95,11 +95,14 @@ Left: ready to go. Right: link confirmed reachable from the internet, with live
 incoming connections listed and **Block this visitor** available.
 
 <p align="center">
-  <img src="screenshots/gui-qr.png" width="420" alt="TawfikTunnel desktop app showing a QR code for the public link">
+  <img src="screenshots/gui-qr.png" width="420" alt="TawfikTunnel desktop app with a live verified link">
+  <img src="screenshots/gui-qr-popup.png" width="230" alt="The QR code window, scannable with a phone camera">
 </p>
 
-Press **QR** to turn the public link into a code you can scan with a phone. It
-is drawn locally, so the URL is never sent to an online QR service.
+Press **QR** and the link opens as a scannable code in its own window, so the
+main window stays compact and you can park the code next to the phone you are
+scanning with. It is drawn locally — the URL is never sent to an online QR
+service.
 
 ### Terminal version
 

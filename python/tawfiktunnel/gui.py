@@ -59,14 +59,23 @@ class TunnelApp:
 
         root.title(brand.PRODUCT_NAME)
         root.configure(bg=BG)
-        root.geometry("620x860")
-        root.minsize(560, 700)
+        # 680 is the height at which the visitor list still has room; below that
+        # the packer drops it entirely. The Start/Stop button survives any size,
+        # because it is packed against the bottom edge before the body.
+        root.geometry("620x760")
+        root.minsize(560, 680)
 
+        # Order matters. The footer and the Start/Stop button are packed against
+        # the bottom edge *before* the form, so the packer reserves their space
+        # first and the form only gets what is left. Packed the other way round,
+        # anything that grows the middle of the window (opening the QR panel)
+        # pushed the button off the bottom and left no way to stop the tunnel.
         self._build_styles()
         self._build_header()
         self._build_status()
-        self._build_form()
         self._build_footer()
+        self._build_actions()
+        self._build_form()
 
         self._on_mode_change()   # free mode is the default, so hide server fields
         root.protocol("WM_DELETE_WINDOW", self._on_close)
@@ -153,9 +162,10 @@ class TunnelApp:
         self.url_label.pack(side="left", fill="x", expand=True)
         self.url_label.bind("<Button-1>", lambda _e: self._open_url())
 
-        # Scannable QR for the public link, drawn locally - the URL is never sent
-        # to an online QR service. Hidden until the user asks for it.
-        self.qr_canvas = tk.Canvas(card, bg=CARD, highlightthickness=0, height=0)
+        # The QR opens in its own window (see _toggle_qr), so the main window
+        # stays short. Drawn locally - the URL never reaches an online service.
+        self.qr_canvas = None
+        self.qr_window = None
         self.qr_visible = False
 
         self.detail_label = ttk.Label(card, text="", style="CardMuted.TLabel")
@@ -251,24 +261,6 @@ class TunnelApp:
 
         self._build_visitors(form)
 
-        self.toggle = tk.Button(
-            form,
-            text="Get free public link",
-            command=self._toggle,
-            bg=ACCENT,
-            fg="white",
-            activebackground=ACCENT_DARK,
-            activeforeground="white",
-            font=(FONT, 11, "bold"),
-            relief="flat",
-            cursor="hand2",
-            pady=11,
-        )
-        self.toggle.pack(fill="x", pady=(18, 6))
-
-        self.error_label = ttk.Label(form, text="", style="Muted.TLabel", foreground=DANGER, wraplength=490)
-        self.error_label.pack(anchor="w")
-
     def _build_visitors(self, form):
         """Live list of incoming connections, with block / unblock controls."""
         header = ttk.Frame(form, style="TFrame")
@@ -282,11 +274,14 @@ class TunnelApp:
 
         wrap = tk.Frame(form, bg=BORDER)
         wrap.pack(fill="both", expand=True)
+        # A short default height keeps the whole window usable on a laptop
+        # screen; the frame is set to expand, so the list grows into whatever
+        # space is going spare and scrolls once it runs out.
         self.visitors = ttk.Treeview(
             wrap,
             columns=("time", "ip", "request", "state"),
             show="headings",
-            height=6,
+            height=4,
             selectmode="browse",
         )
         for column, title, width in (
@@ -407,6 +402,36 @@ class TunnelApp:
         entry.pack(fill="x", pady=(4, 0), ipady=3)
         return entry
 
+    def _build_actions(self):
+        """
+        The Start/Stop button, pinned above the footer.
+
+        It lives outside the scrolling body on purpose: whatever else the window
+        is showing, the control that stops a live tunnel has to stay reachable.
+        """
+        bar = ttk.Frame(self.root, style="TFrame")
+        bar.pack(fill="x", side="bottom", padx=22, pady=(0, 4))
+
+        self.error_label = ttk.Label(
+            bar, text="", style="Muted.TLabel", foreground=DANGER, wraplength=490
+        )
+        self.error_label.pack(anchor="w", side="bottom", pady=(6, 0))
+
+        self.toggle = tk.Button(
+            bar,
+            text="Get free public link",
+            command=self._toggle,
+            bg=ACCENT,
+            fg="white",
+            activebackground=ACCENT_DARK,
+            activeforeground="white",
+            font=(FONT, 11, "bold"),
+            relief="flat",
+            cursor="hand2",
+            pady=11,
+        )
+        self.toggle.pack(fill="x", side="bottom")
+
     def _build_footer(self):
         foot = ttk.Frame(self.root, style="TFrame")
         foot.pack(fill="x", side="bottom", padx=22, pady=12)
@@ -431,30 +456,38 @@ class TunnelApp:
             self.url_row.pack(fill="x", padx=16, pady=(8, 4), before=self.detail_label)
             self.detail_label.configure(text=detail)
             if self.qr_visible:
-                self._draw_qr()          # a reconnect gives a new URL, so redraw
+                # A reconnect hands out a fresh URL, so the open code is now
+                # wrong - repaint it rather than leave a stale one on screen.
+                self._draw_qr()
+                self.qr_label.configure(text=url)
         else:
             self.url_row.pack_forget()
             self.detail_label.configure(text="")
             self._hide_qr()
 
     def _draw_qr(self):
-        """Render the current URL as a QR on the canvas, sized to fit the card."""
+        """
+        Paint the current URL onto the QR canvas. Returns False if it won't encode.
+
+        The code is drawn big here because it lives in its own window, where
+        there is nothing to compete with - a larger code is easier for a phone
+        to lock onto, especially on a glossy screen.
+        """
         from . import qr as qrcode_local
 
         matrix = qrcode_local.matrix(self.public_url) if self.public_url else None
-        self.qr_canvas.delete("all")
         if matrix is None:
-            self.qr_canvas.configure(height=0)
             return False
 
         quiet = 3
         modules = len(matrix) + 2 * quiet
-        scale = max(3, min(6, 260 // modules))
+        scale = max(4, min(9, 300 // modules))
         side = modules * scale
 
+        self.qr_canvas.delete("all")
         self.qr_canvas.configure(width=side, height=side)
-        # White quiet zone included: scanners need the light border, and the card
-        # background is dark.
+        # Draw the quiet zone in white: scanners need that light border, and it
+        # must not inherit the card's colour.
         self.qr_canvas.create_rectangle(0, 0, side, side, fill="#ffffff", outline="")
         for r, row in enumerate(matrix):
             for c, cell in enumerate(row):
@@ -467,6 +500,14 @@ class TunnelApp:
         return True
 
     def _toggle_qr(self):
+        """
+        Show the QR in its own small window.
+
+        It used to be drawn inside the main card, which made the window tall
+        enough to push the visitor list - and on a short screen the Start/Stop
+        button - out of view. A separate window keeps the app compact, lets the
+        code be drawn larger, and can be parked next to the phone being scanned.
+        """
         if self.qr_visible:
             self._hide_qr()
             return
@@ -476,19 +517,55 @@ class TunnelApp:
                 foreground=MUTED,
             )
             return
+
+        window = tk.Toplevel(self.root)
+        window.title("Scan to open on your phone")
+        window.configure(bg=CARD)
+        window.resizable(False, False)
+        window.transient(self.root)
+
+        self.qr_canvas = tk.Canvas(window, bg=CARD, highlightthickness=0)
+        self.qr_canvas.pack(padx=18, pady=(18, 8))
         if not self._draw_qr():
+            window.destroy()
             self.error_label.configure(
                 text="That link is too long to encode as a QR code.", foreground=MUTED
             )
             return
-        self.qr_canvas.pack(anchor="w", padx=16, pady=(4, 10), before=self.detail_label)
+
+        self.qr_label = ttk.Label(
+            window, text=self.public_url, style="CardMuted.TLabel", wraplength=300
+        )
+        self.qr_label.pack(padx=18, pady=(0, 4))
+        ttk.Label(
+            window,
+            text="Point your phone camera at the code.",
+            style="CardMuted.TLabel",
+        ).pack(padx=18, pady=(0, 14))
+
+        self.qr_window = window
         self.qr_visible = True
         self.qr_btn.configure(text="Hide QR")
+        window.protocol("WM_DELETE_WINDOW", self._hide_qr)
+
+        # Sit just right of the main window, so both are readable at once.
+        self.root.update_idletasks()
+        window.update_idletasks()
+        x = self.root.winfo_rootx() + self.root.winfo_width() + 12
+        y = self.root.winfo_rooty() + 60
+        if x + window.winfo_width() > window.winfo_screenwidth():
+            x = max(0, self.root.winfo_rootx() - window.winfo_width() - 12)
+        window.geometry(f"+{x}+{y}")
 
     def _hide_qr(self):
-        if self.qr_visible:
-            self.qr_canvas.pack_forget()
-            self.qr_visible = False
+        window = getattr(self, "qr_window", None)
+        if window is not None:
+            try:
+                window.destroy()
+            except tk.TclError:
+                pass
+            self.qr_window = None
+        self.qr_visible = False
         self.qr_btn.configure(text="QR")
 
     def _copy_url(self):
@@ -829,6 +906,7 @@ class TunnelApp:
     def _on_close(self):
         if self.running:
             self._stop()
+        self._hide_qr()      # a leftover QR window would keep the app alive
         self.root.after(120, self.root.destroy)
 
 

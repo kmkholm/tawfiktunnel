@@ -316,7 +316,26 @@ def main(argv=None) -> int:
         return 0
 
     if args.command == "gui":
-        from .gui import main as gui_main
+        try:
+            from .gui import main as gui_main
+        except ImportError as exc:
+            # Tkinter is part of the standard library but Debian/Ubuntu package
+            # it separately, so `python3` alone cannot open the desktop app.
+            # A bare ModuleNotFoundError traceback tells the user nothing.
+            if "tkinter" not in str(exc).lower():
+                raise
+            emit("")
+            emit("  The desktop app needs Tkinter, which your Python is missing.")
+            emit("")
+            emit("    Ubuntu / Debian : sudo apt install python3-tk")
+            emit("    Fedora / RHEL   : sudo dnf install python3-tkinter")
+            emit("    Arch            : sudo pacman -S tk")
+            emit("    Windows / macOS : reinstall Python from python.org")
+            emit("")
+            emit("  The terminal version needs nothing extra, for example:")
+            emit(f"    {brand.PRODUCT_SLUG} relay --port 8000")
+            emit("")
+            return 1
 
         return gui_main()
 

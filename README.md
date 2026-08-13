@@ -20,6 +20,43 @@ Developed by **Dr. Mohammed Tawfik**.
 
 ---
 
+## Requirements — what you need to install
+
+**No Python libraries.** TawfikTunnel imports nothing outside the standard
+library, so there is no `pip install` step and no `requirements.txt` to worry
+about. `pip install .` declares `dependencies = []`.
+
+What you *do* need:
+
+| | Needed for | Windows | Ubuntu / Debian | macOS |
+|---|---|---|---|---|
+| **Python 3.9+** | everything | [python.org](https://www.python.org/downloads/) — tick *"Add python.exe to PATH"* | usually preinstalled, else `sudo apt install python3` | preinstalled, or `brew install python` |
+| **Tkinter** | the desktop app only | included with Python | **`sudo apt install python3-tk`** | included with Python |
+| **OpenSSH client** | `relay` mode only | built in (Windows 10/11) — if missing: *Settings → System → Optional features → OpenSSH Client* | `sudo apt install openssh-client` | built in |
+
+> **Linux users:** Tkinter is the one that catches people out. Debian and Ubuntu
+> ship `python3` **without** it, so the desktop app fails with
+> `ModuleNotFoundError: No module named 'tkinter'` until you install
+> `python3-tk`. The terminal version needs nothing extra.
+>
+> On Fedora/RHEL the package is `python3-tkinter`; on Arch it is `tk`.
+
+Nothing else. The `examples/flask-demo/` folder is the only part that needs a
+third-party package (`pip install flask`), and it is optional — it just gives you
+something local to tunnel to.
+
+### Installing (optional)
+
+You can run it straight from the folder with no installation at all. If you'd
+rather have it on your PATH:
+
+```bash
+cd python
+pip install .            # gives you `tawfiktunnel` and `tawfiktunnel-gui`
+```
+
+---
+
 ## Quick start (one click)
 
 Double-click **`TawfikTunnel-Free.bat`** (Windows) or run

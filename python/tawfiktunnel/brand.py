@@ -11,7 +11,7 @@ VERSION = "1.0.0"
 
 AUTHOR = "Dr. Mohammed Tawfik"
 AUTHOR_EMAIL = "kmkhol01@gmail.com"
-HOMEPAGE = "https://github.com/mohammed-tawfik/tawfiktunnel"
+HOMEPAGE = "https://github.com/kmkholm/tawfiktunnel"
 
 TAGLINE = "Expose your local server with a public URL"
 

@@ -214,6 +214,30 @@ async def main():
     )
     check("qr refuses data that is too long", qr.matrix("x" * 200) is None)
 
+    # The whole selling point is "no pip install". A stray third-party import
+    # would break that silently for anyone running from a clean Python.
+    import pathlib
+    import sys as _sys
+
+    stdlib = set(_sys.stdlib_module_names)
+    package_dir = pathlib.Path(__file__).resolve().parent.parent / "tawfiktunnel"
+    outside = set()
+    for source in package_dir.glob("*.py"):
+        for line in source.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            root = ""
+            if line.startswith("import "):
+                root = line[7:].split()[0].split(".")[0].split(",")[0]
+            elif line.startswith("from ") and " import " in line:
+                root = line[5:].split(" import ")[0].strip().split(".")[0]
+            if root and not line.startswith("from .") and root not in stdlib:
+                outside.add(root)
+    check(
+        "the package imports nothing outside the standard library",
+        not outside,
+        f"third-party imports found: {sorted(outside)}",
+    )
+
     # A relay printing a URL only proves the SSH connection was accepted, NOT
     # that the link serves anything: localhost.run happily hands out a hostname
     # while rate-limiting you, and the GUI then showed a confident green "Live"

@@ -27,8 +27,8 @@ classifiers = [
 dependencies = []
 
 [project.urls]
-Homepage = "https://github.com/mohammed-tawfik/tawfiktunnel"
-Documentation = "https://github.com/mohammed-tawfik/tawfiktunnel#readme"
+Homepage = "https://github.com/kmkholm/tawfiktunnel"
+Documentation = "https://github.com/kmkholm/tawfiktunnel#readme"
 
 # --- the two versions ----------------------------------------------------
 # Terminal version: opens a console, prints the link, streams visitors.

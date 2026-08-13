@@ -59,11 +59,13 @@ class TunnelApp:
 
         root.title(brand.PRODUCT_NAME)
         root.configure(bg=BG)
-        # 680 is the height at which the visitor list still has room; below that
-        # the packer drops it entirely. The Start/Stop button survives any size,
-        # because it is packed against the bottom edge before the body.
-        root.geometry("620x760")
-        root.minsize(560, 680)
+        # 720 is the measured height at which every control still fits in the
+        # worst case (relay note showing, a long error message wrapped over two
+        # lines); below it the packer starts dropping the visitor list. The
+        # Start/Stop button survives any size - it is packed against the bottom
+        # edge before the body - but the rest should not have to.
+        root.geometry("620x780")
+        root.minsize(560, 720)
 
         # Order matters. The footer and the Start/Stop button are packed against
         # the bottom edge *before* the form, so the packer reserves their space
@@ -272,6 +274,18 @@ class TunnelApp:
         )
         self.visitor_count.pack(side="left", padx=(8, 0))
 
+        # Reserve the row of buttons against the bottom *before* packing the list
+        # above it. Packed the other way round, the expanding list claimed the
+        # space first and clipped Block/Unblock/Clear off the window.
+        actions = ttk.Frame(form, style="TFrame")
+        actions.pack(fill="x", side="bottom", pady=(6, 0))
+        ttk.Button(actions, text="Block this visitor", style="Ghost.TButton",
+                   command=self._block_selected).pack(side="left")
+        ttk.Button(actions, text="Unblock", style="Ghost.TButton",
+                   command=self._unblock_selected).pack(side="left", padx=6)
+        ttk.Button(actions, text="Clear list", style="Ghost.TButton",
+                   command=self._clear_visitors).pack(side="right")
+
         wrap = tk.Frame(form, bg=BORDER)
         wrap.pack(fill="both", expand=True)
         # A short default height keeps the whole window usable on a laptop
@@ -297,15 +311,7 @@ class TunnelApp:
         self.visitors.pack(side="left", fill="both", expand=True, padx=1, pady=1)
         scroll.pack(side="right", fill="y")
         self.visitors.tag_configure("blocked", foreground=DANGER)
-
-        actions = ttk.Frame(form, style="TFrame")
-        actions.pack(fill="x", pady=(6, 0))
-        ttk.Button(actions, text="Block this visitor", style="Ghost.TButton",
-                   command=self._block_selected).pack(side="left")
-        ttk.Button(actions, text="Unblock", style="Ghost.TButton",
-                   command=self._unblock_selected).pack(side="left", padx=6)
-        ttk.Button(actions, text="Clear list", style="Ghost.TButton",
-                   command=self._clear_visitors).pack(side="right")
+        self.visitor_actions = actions
 
     # --- visitor actions --------------------------------------------------
     def _selected_ip(self):

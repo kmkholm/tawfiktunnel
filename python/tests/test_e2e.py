@@ -238,15 +238,27 @@ async def main():
         _app._toggle_qr()
         for i in range(25):
             _app._add_visitor({"visitor": f"2001:db8::{i}", "method": "GET", "path": "/"})
-        _root.geometry("560x600")
+        _app.error_label.configure(text="x" * 180)     # worst case: wrapped error
+        _root.geometry(f"560x{_root.minsize()[1]}")    # and the smallest allowed
         _root.update_idletasks()
         _root.update()
-        _top = _app.toggle.winfo_rooty() - _root.winfo_rooty()
-        _bottom = _top + _app.toggle.winfo_height()
+
+        _height = _root.winfo_height()
+        _clipped = []
+        for _name, _widget in (
+            ("start/stop button", _app.toggle),
+            ("visitor list", _app.visitors),
+            ("block buttons", _app.visitor_actions),
+            ("footer", _app.counter),
+        ):
+            _top = _widget.winfo_rooty() - _root.winfo_rooty()
+            _bottom = _top + _widget.winfo_height()
+            if not (_widget.winfo_ismapped() and _top >= 0 and _bottom <= _height):
+                _clipped.append(_name)
         check(
-            "start/stop button stays on screen with the QR open",
-            _app.toggle.winfo_ismapped() and _top >= 0 and _bottom <= _root.winfo_height(),
-            f"button at {_top}-{_bottom}px in a {_root.winfo_height()}px window",
+            "every control stays on screen at the minimum window size",
+            not _clipped,
+            f"clipped: {_clipped} (window {_height}px)",
         )
         _root.destroy()
     except Exception as exc:            # no display (headless CI), or no Tkinter

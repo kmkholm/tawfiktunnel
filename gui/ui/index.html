@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TawfikTunnel</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="header">
+        <div class="logo" aria-hidden="true">T</div>
+        <div class="header-text">
+          <h1>TawfikTunnel</h1>
+          <p class="tagline">Expose your local server with a public URL</p>
+        </div>
+      </header>
+
+      <section class="status-card" id="statusCard" data-state="idle">
+        <div class="status-row">
+          <span class="dot" id="statusDot"></span>
+          <span class="status-label" id="statusLabel">Not running</span>
+        </div>
+        <div class="url-block" id="urlBlock" hidden>
+          <a class="public-url" id="publicUrl" href="#" title="Open in browser"></a>
+          <div class="url-actions">
+            <button class="ghost" id="copyBtn" title="Copy URL">Copy</button>
+            <button class="ghost" id="openBtn" title="Open in browser">Open</button>
+          </div>
+        </div>
+        <p class="forwarding" id="forwarding" hidden></p>
+      </section>
+
+      <form class="form" id="form" autocomplete="off">
+        <div class="grid">
+          <label class="field">
+            <span>Local port</span>
+            <input type="number" id="port" min="1" max="65535" value="8000" required />
+          </label>
+          <label class="field">
+            <span>Local host</span>
+            <input type="text" id="localHost" value="localhost" />
+          </label>
+        </div>
+
+        <label class="checkbox">
+          <input type="checkbox" id="useTls" />
+          <span>Local server uses HTTPS (forward over TLS)</span>
+        </label>
+
+        <label class="field">
+          <span>Subdomain <em>(optional, needs a key)</em></span>
+          <input type="text" id="subDomain" placeholder="my-app" />
+        </label>
+
+        <div class="field key-field">
+          <span>Authentication key <em>(optional)</em></span>
+          <div class="key-row">
+            <input type="password" id="key" placeholder="paste key…" />
+            <button type="button" class="ghost" id="saveKeyBtn" title="Save key for next time">Save</button>
+          </div>
+          <small class="hint" id="keyHint"></small>
+        </div>
+
+        <details class="advanced" id="advanced">
+          <summary>Advanced / self-hosted server</summary>
+          <div class="grid">
+            <label class="field">
+              <span>Control host</span>
+              <input type="text" id="controlHost" />
+            </label>
+            <label class="field">
+              <span>Control port</span>
+              <input type="text" id="controlPort" />
+            </label>
+          </div>
+          <label class="field">
+            <span>Public host <em>(shown in URLs)</em></span>
+            <input type="text" id="publicHost" />
+          </label>
+          <label class="checkbox">
+            <input type="checkbox" id="controlTlsOff" />
+            <span>Connect to control server without TLS (ws://)</span>
+          </label>
+          <label class="checkbox">
+            <input type="checkbox" id="verbose" />
+            <span>Verbose logging</span>
+          </label>
+        </details>
+
+        <button type="submit" class="primary" id="toggleBtn">Start tunnel</button>
+        <p class="error" id="error" hidden></p>
+      </form>
+
+      <footer class="footer">
+        <span>Developed by <strong id="author">Dr. Mohammed Tawfik</strong></span>
+        <a href="#" id="homepage">Project page</a>
+      </footer>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>

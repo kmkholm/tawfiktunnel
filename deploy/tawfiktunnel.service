@@ -1,0 +1,47 @@
+# TawfikTunnel server — systemd unit
+#
+#   sudo cp deploy/tawfiktunnel.service /etc/systemd/system/
+#   sudo nano /etc/systemd/system/tawfiktunnel.service   # set domain + auth key
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now tawfiktunnel
+#   sudo systemctl status tawfiktunnel
+#   journalctl -u tawfiktunnel -f                        # live logs
+#
+# To bind port 80 as a non-root user:
+#   sudo setcap 'cap_net_bind_service=+ep' /usr/bin/python3
+
+[Unit]
+Description=TawfikTunnel server (expose local servers via public URLs)
+Documentation=https://github.com/mohammed-tawfik/tawfiktunnel
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=tunnel
+Group=tunnel
+WorkingDirectory=/home/tunnel/tawfiktunnel/python
+Environment=PYTHONUNBUFFERED=1
+
+# --- EDIT THESE ---------------------------------------------------------
+#   --domain      the base domain whose wildcard DNS points at this machine
+#   --auth-key    a long random secret; clients must send the same value
+#   --http-port   80 for plain HTTP, or 8080 if a proxy (Caddy) fronts it
+ExecStart=/usr/bin/python3 -m tawfiktunnel serve \
+    --domain tunnel.example.com \
+    --http-port 80 \
+    --control-port 9000 \
+    --auth-key REPLACE_WITH_A_LONG_RANDOM_SECRET
+
+Restart=always
+RestartSec=3
+
+# --- hardening ----------------------------------------------------------
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=read-only
+ReadWritePaths=/home/tunnel
+
+[Install]
+WantedBy=multi-user.target

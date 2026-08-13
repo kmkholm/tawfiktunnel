@@ -1,0 +1,30 @@
+[package]
+name = "tawfiktunnel-gui"
+version = "0.1.0"
+description = "TawfikTunnel desktop GUI"
+authors = ["Dr. Mohammed Tawfik <kmkhol01@gmail.com>"]
+license = "MIT"
+edition = "2021"
+
+# The Tauri backend lives in a library so `main.rs` stays a thin launcher.
+[lib]
+name = "tawfiktunnel_gui_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+futures = "0.3"
+open = "5"
+tokio = { version = "1", features = ["sync", "rt"] }
+
+# The rebranded tunnel core (CLI library).
+tawfiktunnel = { path = "../../core/tawfiktunnel" }
+
+[features]
+# used by Tauri to strip debug features from release builds
+custom-protocol = ["tauri/custom-protocol"]

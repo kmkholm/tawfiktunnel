@@ -1,0 +1,36 @@
+# HTTPS in front of the TawfikTunnel server, with automatic certificates.
+#
+#   sudo apt install -y caddy
+#   sudo cp deploy/Caddyfile /etc/caddy/Caddyfile
+#   sudo nano /etc/caddy/Caddyfile        # set your domain + email
+#   sudo systemctl restart caddy
+#
+# Run the tunnel server behind it, advertising https URLs:
+#   python3 -m tawfiktunnel serve --domain tunnel.example.com \
+#       --http-port 8080 --public-scheme https --auth-key SECRET
+#
+# NOTE: a *wildcard* certificate requires a DNS-01 challenge, which needs a
+# Caddy build that includes your DNS provider's plugin, e.g.
+#   xcaddy build --with github.com/caddy-dns/cloudflare
+# and a `dns` directive in the tls block below. Without that, use a fixed list
+# of sub-domains instead of the wildcard and Caddy will issue certs normally.
+
+*.tunnel.example.com, tunnel.example.com {
+	reverse_proxy localhost:8080 {
+		# preserve the visitor's Host header so tunnel routing still works
+		header_up Host {host}
+		header_up X-Forwarded-Host {host}
+		header_up X-Real-IP {remote_host}
+	}
+
+	tls you@example.com {
+		# Uncomment for wildcard certs with a Cloudflare-enabled Caddy build:
+		# dns cloudflare {env.CLOUDFLARE_API_TOKEN}
+	}
+
+	encode gzip
+
+	log {
+		output file /var/log/caddy/tawfiktunnel.log
+	}
+}

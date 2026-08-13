@@ -1,0 +1,40 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "TawfikTunnel",
+  "version": "0.1.0",
+  "identifier": "dev.tawfik.tawfiktunnel",
+  "build": {
+    "frontendDist": "../ui"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "TawfikTunnel",
+        "width": 540,
+        "height": 760,
+        "minWidth": 460,
+        "minHeight": 620,
+        "resizable": true
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "category": "DeveloperTool",
+    "shortDescription": "Expose your local web server via a public URL.",
+    "longDescription": "TawfikTunnel exposes a locally running web server to the internet through a public URL. Developed by Dr. Mohammed Tawfik.",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ]
+  }
+}

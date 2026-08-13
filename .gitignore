@@ -1,0 +1,19 @@
+# Rust
+/core/target
+/gui/src-tauri/target
+**/*.rs.bk
+
+# Tauri generated
+/gui/src-tauri/gen
+
+# Node
+node_modules
+gui/package-lock.json
+
+# Python
+__pycache__/
+*.pyc
+
+# OS
+.DS_Store
+Thumbs.db

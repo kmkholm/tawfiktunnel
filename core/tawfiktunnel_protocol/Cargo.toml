@@ -1,0 +1,20 @@
+[package]
+name = "tawfiktunnel_protocol"
+description = "TawfikTunnel wire protocol: expose your local web server via a public url"
+version = "0.1.0"
+authors = ["Dr. Mohammed Tawfik <kmkhol01@gmail.com>"]
+license = "MIT"
+repository = "https://github.com/mohammed-tawfik/tawfiktunnel"
+readme = "../../README.md"
+edition = "2021"
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+rand = "0.7.3"
+base64 = "0.11.0"
+sha2 = "0.9.1"
+hex = "0.4.3"
+futures-channel = "0.3"
+futures = "0.3"
+anyhow = "1.0"

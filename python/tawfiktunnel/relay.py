@@ -55,7 +55,9 @@ PROVIDERS = {
     "localhost.run": {
         "host": "nokey@localhost.run",
         "remote": "80:" + LOCAL_TARGET + ":{port}",
-        "pattern": re.compile(r"https://[a-z0-9\-]+\.lhr\.life"),
+        # Since late 2026 the links look like https://<id>.app.lhr.life (they were
+        # https://<id>.lhr.life before); accept both.
+        "pattern": re.compile(r"https://[a-z0-9\-]+(?:\.[a-z0-9\-]+)*\.lhr\.life"),
         "note": "free, no account, HTTPS included",
     },
     "serveo": {
